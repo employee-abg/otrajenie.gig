@@ -127,6 +127,7 @@
   <button type="button" data-admin-tab="guests">Гости</button>
   <button type="button" data-admin-tab="settings" id="adminSettingsNav" hidden>Настройки</button>
   <button type="button" data-admin-tab="sellers" id="adminSellersNav" hidden>Билетёры</button>
+  <button type="button" data-admin-tab="admins" id="adminAdminsNav" hidden>Администраторы</button>
 </nav>
 <div id="adminOffline" class="alert" hidden>Для работы с реальными регистрациями нужно обновить серверный API.</div>
 <section class="admin-panel" id="scanPanel">
@@ -163,6 +164,13 @@
   <div class="seller-line" style="margin-top:23px"><h3>Активные билетёры</h3><button class="text-button" id="refreshSellers" type="button">Обновить</button></div>
   <div id="sellerRows"></div>
 </section>
+<section class="admin-panel" id="adminsPanel" hidden>
+  <h3>Добавить администратора</h3><p class="lead">Попроси человека открыть Mini App, затем найди его Telegram-аккаунт. Администраторы управляют гостями, регистрацией и билетёрами, но не могут назначать других администраторов.</p>
+  <form class="scan-form" id="adminProfileForm"><label class="field"><span>Telegram username или ID</span><input id="adminProfileQuery" required maxlength="33" placeholder="@username или Telegram ID" autocomplete="off" autocapitalize="none"></label><button class="ghost" type="submit" id="findAdminProfile" disabled>Найти</button></form>
+  <div id="adminProfileCandidates"></div><div id="adminProfileNotice" class="alert" role="status" hidden></div>
+  <div class="seller-line" style="margin-top:23px"><h3>Дополнительные администраторы</h3><button class="text-button" id="refreshAdminProfiles" type="button">Обновить</button></div>
+  <div id="adminProfileRows"></div>
+</section>
 </section>
 <footer class="footer"><span>Semey Rock · 2027</span><button id="retry" class="text-button" hidden>Обновить данные</button><a href="https://t.me/semey_rock_bot" target="_blank" rel="noopener">Telegram ↗</a></footer>
 <div class="preview-controls" id="previewControls" hidden><span>Локальный демонстрационный режим</span><button id="previewRole" class="ghost">Режим организатора</button></div>
@@ -176,12 +184,13 @@ const isTelegram = initData.length > 0;
 const inTelegram = isTelegram || (typeof tg?.platform === "string" && tg.platform !== "unknown" && tg.platform !== "");
 const $ = id => document.getElementById(id);
 const storeKey = "semey-rock-gig-preview-v1";
-const limitKey=storeKey+"-limit",openKey=storeKey+"-open",sellersKey=storeKey+"-sellers";
+const limitKey=storeKey+"-limit",openKey=storeKey+"-open",sellersKey=storeKey+"-sellers",adminsKey=storeKey+"-admins";
 const baseline={capacity:100,registration_limit:100,available:100,registered:0,checked_in:0,registration_open:false};
 let session=null,currentTab="event",adminPart="scan",previewAdmin=false;
 let pending=false,mutation=false,limitPending=false,adminBusy=false,refreshing=false,revision=0,qrReady=false,pngBusy=false;
 let selectedTicket=null,guestFilter="all",guests=[],sellers=[],guestsLoading=false,sellersLoading=false,findBusy=false,lookupBusy=false;
 let scanner=null,scanWanted=false,nativeScanOpen=false,cameraStarting=false;
+let adminProfiles=[],adminsLoading=false,findAdminBusy=false;
 
 function text(id,value){$(id).textContent=value??""}
 function show(id,yes=true){$(id).hidden=!yes}
@@ -194,9 +203,10 @@ function demoUpdate(){if(!session)return;const t=loadDemo();session.availability
 function registrationLimit(a=session?.availability,e=session?.event){return a?.registration_limit??e?.registration_limit??a?.capacity??100}
 function hallCapacity(a=session?.availability,e=session?.event){return e?.capacity??a?.capacity??100}
 function isOwner(){return session?.user?.role==="owner"}
-function isOrganizer(){return isOwner()||session?.user?.role==="assistant"}
-function capability(name){return !isTelegram?(name==="register"||isOrganizer()&&(isOwner()||["scan","list_guests"].includes(name))):session?.capabilities?.[name]===true}
-function errorText(e){const map={INVALID_TELEGRAM_AUTH:"Telegram не подтвердил авторизацию. Закрой приложение и открой его заново.",ACCESS_DENIED:"У тебя нет доступа к этой операции.",REGISTRATION_CLOSED:"Регистрация закрыта.",SOLD_OUT:"Свободных мест больше нет.",LIMIT_BELOW_RESERVED:"Лимит ниже количества действующих броней.",INVALID_LIMIT:"Недопустимый лимит мест.",INVALID_INPUT:"Проверь введённые данные.",PROFILE_NOT_FOUND:"Аккаунт не найден. Попроси билетёра открыть Mini App.",CANNOT_CHANGE_OWNER:"Нельзя изменить права главного администратора.",CANNOT_CANCEL:"Билет уже использован или отменён.",UNKNOWN_ACTION:"Обновление серверного API ещё не установлено.",BOT_CHAT_UNAVAILABLE:"Бот не смог отправить файл. Открой чат с ботом, нажми Start / Старт и повтори.",INVALID_PNG:"Не удалось подготовить PNG.",TICKET_NOT_FOUND:"Действующий билет не найден."};return map[e?.code]||"Не удалось выполнить операцию. Проверь интернет и попробуй ещё раз."}
+function isManager(){return isOwner()||session?.user?.role==="admin"}
+function isOrganizer(){return isManager()||session?.user?.role==="assistant"}
+function capability(name){return !isTelegram?(name==="register"||isOrganizer()&&(isOwner()||(isManager()&&name!=="manage_admins")||["scan","list_guests"].includes(name))):session?.capabilities?.[name]===true}
+function errorText(e){const map={INVALID_TELEGRAM_AUTH:"Telegram не подтвердил авторизацию. Закрой приложение и открой его заново.",ACCESS_DENIED:"У тебя нет доступа к этой операции.",REGISTRATION_CLOSED:"Регистрация закрыта.",SOLD_OUT:"Свободных мест больше нет.",LIMIT_BELOW_RESERVED:"Лимит ниже количества действующих броней.",INVALID_LIMIT:"Недопустимый лимит мест.",INVALID_INPUT:"Проверь введённые данные.",PROFILE_NOT_FOUND:"Аккаунт не найден. Попроси человека открыть Mini App.",CANNOT_CHANGE_OWNER:"Нельзя изменить права главного администратора.",CANNOT_CHANGE_ADMIN:"Нельзя изменять права администратора через раздел билетёров.",CANNOT_CANCEL:"Билет уже использован или отменён.",UNKNOWN_ACTION:"Обновление серверного API ещё не установлено.",BOT_CHAT_UNAVAILABLE:"Бот не смог отправить файл. Открой чат с ботом, нажми Start / Старт и повтори.",INVALID_PNG:"Не удалось подготовить PNG.",TICKET_NOT_FOUND:"Действующий билет не найден."};return map[e?.code]||"Не удалось выполнить операцию. Проверь интернет и попробуй ещё раз."}
 function notice(id,message,error=false){text(id,message);show(id,Boolean(message));$(id).classList.toggle("error",error)}
 function applyData(data){if(!session)return;if(data?.availability)session.availability=data.availability;if(data?.event)session.event=data.event}
 function beginMutation(){if(mutation)return false;mutation=true;revision++;return true}
@@ -228,14 +238,15 @@ $("brandLink").addEventListener("click",e=>{e.preventDefault();tab("event")});
 
 function openAdminTab(part){
   if(!isOrganizer())return;
-  if(["settings","sellers"].includes(part)&&!isOwner())part="scan";
+  if((["settings","sellers"].includes(part)&&!isManager())||(part==="admins"&&!isOwner()))part="scan";
   if(adminPart==="scan"&&part!=="scan")void stopScanner();
   adminPart=part;
-  for(const id of ["scan","guests","settings","sellers"])show(id+"Panel",id===part);
+  for(const id of ["scan","guests","settings","sellers","admins"])show(id+"Panel",id===part);
   document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.dataset.adminTab===part));
   renderAdmin();
   if(part==="guests")loadGuests();
   if(part==="sellers")loadSellers();
+  if(part==="admins")loadAdminProfiles();
 }
 document.querySelectorAll("[data-admin-tab]").forEach(el=>el.onclick=()=>openAdminTab(el.dataset.adminTab));
 
@@ -257,7 +268,7 @@ function render(){
   text("submit",hasTicket?"Билет уже получен":!session?"Нет соединения":!open?"Регистрация пока закрыта":a.available<=0?"Все места заняты":!capability("register")?"Регистрация ещё не подключена":pending?"Оформляем…":isTelegram?"Получить бесплатный билет":"Получить тестовый билет");
   if(user){
     text("accountName",isTelegram?(user.username?"@"+user.username:user.first_name||"Telegram"):previewAdmin?"Организатор · демо":"Гость · демо");
-    text("accountDetail",isTelegram?"Telegram ID: "+user.id+" · "+(user.role==="owner"?"главный администратор":user.role==="assistant"?"билетёр":"гость"):"Данные не отправляются на сервер");
+    text("accountDetail",isTelegram?"Telegram ID: "+user.id+" · "+(user.role==="owner"?"главный администратор":user.role==="admin"?"администратор":user.role==="assistant"?"билетёр":"гость"):"Данные не отправляются на сервер");
     show("copyId",isTelegram);
     if(!$("name").value&&isTelegram)$("name").value=[user.first_name,user.last_name].filter(Boolean).join(" ");
     if(!$("contact").value&&isTelegram&&user.username)$("contact").value="@"+user.username;
@@ -266,8 +277,8 @@ function render(){
   if(hasTicket)text("guestStatus","У тебя уже есть билет. Открой «Мой билет» в шапке.");
   if(currentTab==="ticket")renderTicket();
   if(currentTab==="admin"){
-    if(!isOrganizer()){guests=[];sellers=[];selectedTicket=null;tab("event");return}
-    if(!isOwner()&&["settings","sellers"].includes(adminPart)){openAdminTab("scan");return}
+    if(!isOrganizer()){guests=[];sellers=[];adminProfiles=[];selectedTicket=null;tab("event");return}
+    if((!isManager()&&["settings","sellers"].includes(adminPart))||(!isOwner()&&adminPart==="admins")){openAdminTab("scan");return}
     renderAdmin();
   }
 }
@@ -370,10 +381,10 @@ $("bookingForm").addEventListener("submit",async e=>{
 });
 
 function renderAdmin(){
-  const a=session?.availability,owner=isOwner();
+  const a=session?.availability,owner=isOwner(),manager=isManager();
   text("statReserved",a?.registered??"—");text("statFree",a?.available??"—");text("statAdmitted",a?.checked_in??"—");
-  show("adminSettingsNav",owner);show("adminSellersNav",owner);show("limitSettings",owner);
-  text("adminSubtitle",owner?"Главный администратор":"Билетёр");
+  show("adminSettingsNav",manager);show("adminSellersNav",manager);show("limitSettings",manager);show("adminAdminsNav",owner);
+  text("adminSubtitle",owner?"Главный администратор":manager?"Администратор":"Билетёр");
   show("adminOffline",isTelegram&&!session?.capabilities?.scan);
   $("lookupSubmit").disabled=!capability("scan")||lookupBusy||mutation;
   $("scanCamera").disabled=!capability("scan")||lookupBusy||mutation||cameraStarting||scanWanted||nativeScanOpen;
@@ -381,7 +392,9 @@ function renderAdmin(){
   $("refreshGuests").disabled=!capability("list_guests")||guestsLoading;
   $("findSeller").disabled=!capability("manage_sellers")||findBusy||mutation;
   $("refreshSellers").disabled=!capability("manage_sellers")||sellersLoading;
-  if(owner){
+  $("findAdminProfile").disabled=!owner||!capability("manage_admins")||findAdminBusy||mutation;
+  $("refreshAdminProfiles").disabled=!owner||!capability("manage_admins")||adminsLoading;
+  if(manager){
     const cap=hallCapacity(),min=a?.registered??0,limit=registrationLimit(),enabled=capability("set_registration_limit");
     text("hallCapacity",cap);$("registrationLimit").min=String(min);$("registrationLimit").max=String(cap);
     if(document.activeElement!==$("registrationLimit")||limitPending)$("registrationLimit").value=String(limit);
@@ -392,7 +405,7 @@ function renderAdmin(){
   }
 }
 $("limitForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!capability("set_registration_limit")||!isOwner()||limitPending)return;
+  e.preventDefault();if(!capability("set_registration_limit")||!isManager()||limitPending)return;
   const raw=$("registrationLimit").value,n=Number(raw),a=session.availability,cap=hallCapacity(),reserved=a?.registered??0;
   if(raw.trim()===""||!Number.isInteger(n)||n<reserved||n>cap){notice("limitMessage","Введите целое число от "+reserved+" до "+cap+".",true);return}
   if(!beginMutation())return;limitPending=true;renderAdmin();notice("limitMessage","");
@@ -404,7 +417,7 @@ $("limitForm").addEventListener("submit",async e=>{
   finally{limitPending=false;endMutation()}
 });
 $("registrationToggle").onclick=async()=>{
-  if(!isOwner()||!capability("set_registration_open")||mutation)return;
+  if(!isManager()||!capability("set_registration_open")||mutation)return;
   const opened=!session.availability.registration_open;
   if(!await confirmAction(opened?"Открыть регистрацию для всех гостей?":"Закрыть регистрацию? Уже выданные билеты сохранятся."))return;
   if(!beginMutation())return;renderAdmin();
@@ -508,7 +521,7 @@ function renderGuests(){
     if(t.checked_in_at)row.appendChild(make("div","row-meta","Вход: "+formatTimestamp(t.checked_in_at)));
     if(t.status==="confirmed"){
       const actions=make("div","row-controls");addBtn(actions,"Проверить / отметить вход",()=>{openAdminTab("scan");void lookup(t.ticket_code)});
-      if(isOwner()&&capability("cancel_registration"))addBtn(actions,"Отменить бронь",()=>void cancelGuest(t),"danger");
+      if(isManager()&&capability("cancel_registration"))addBtn(actions,"Отменить бронь",()=>void cancelGuest(t),"danger");
       row.appendChild(actions);
     }
     root.appendChild(row);
@@ -528,7 +541,7 @@ $("refreshGuests").onclick=()=>loadGuests();
 $("guestSearch").oninput=renderGuests;
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{guestFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderGuests()});
 async function cancelGuest(t){
-  if(!isOwner()||!capability("cancel_registration")||mutation||t.status!=="confirmed")return;
+  if(!isManager()||!capability("cancel_registration")||mutation||t.status!=="confirmed")return;
   if(!await confirmAction("Отменить бронь "+t.full_name+"? Билет перестанет действовать."))return;
   if(!beginMutation())return;renderAdmin();
   try{
@@ -560,7 +573,7 @@ function renderSellers(){
   }
 }
 async function loadSellers(){
-  if(!isOwner()||!capability("manage_sellers")||sellersLoading||mutation)return;
+  if(!isManager()||!capability("manage_sellers")||sellersLoading||mutation)return;
   sellersLoading=true;renderAdmin();
   try{if(!isTelegram)sellers=readLocal(sellersKey,[]);else sellers=(await request("list_sellers")).sellers||[];renderSellers()}
   catch(e){notice("sellerNotice",errorText(e),true)}
@@ -568,7 +581,7 @@ async function loadSellers(){
 }
 $("refreshSellers").onclick=()=>loadSellers();
 $("sellerForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!isOwner()||!capability("manage_sellers")||findBusy||mutation)return;
+  e.preventDefault();if(!isManager()||!capability("manage_sellers")||findBusy||mutation)return;
   const q=$("sellerQuery").value.trim();if(!q)return;
   findBusy=true;renderAdmin();notice("sellerNotice","");
   try{
@@ -580,7 +593,7 @@ $("sellerForm").addEventListener("submit",async e=>{
   finally{findBusy=false;renderAdmin()}
 });
 async function manageSeller(p,active){
-  if(!isOwner()||!capability("manage_sellers")||mutation)return;
+  if(!isManager()||!capability("manage_sellers")||mutation)return;
   if(!await confirmAction((active?"Добавить билетёра ":"Удалить билетёра ")+profileName(p)+" (ID: "+p.telegram_id+")?"))return;
   if(!beginMutation())return;renderAdmin();
   try{
@@ -590,6 +603,48 @@ async function manageSeller(p,active){
     notice("sellerNotice",active?"Билетёр добавлен. После обновления он увидит панель организатора.":"Доступ билетёра отозван.");
   }catch(e){notice("sellerNotice",errorText(e),true)}
   finally{endMutation();loadSellers()}
+}
+function renderAdminProfileList(list,candidate=false){
+  const root=$(candidate?"adminProfileCandidates":"adminProfileRows");root.replaceChildren();
+  if(!list.length){root.appendChild(make("p","fine",candidate?"Аккаунт не найден. Попроси человека открыть приложение и повтори поиск.":"Дополнительных администраторов пока нет."));return}
+  for(const p of list){
+    const row=make("div","seller-row"),line=make("div","seller-line"),info=make("div");
+    info.appendChild(make("div","row-name",profileName(p)));info.appendChild(make("div","row-meta",(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id));
+    if(candidate&&p.last_seen_at)info.appendChild(make("div","row-meta","Последний вход: "+formatTimestamp(p.last_seen_at)));
+    line.appendChild(info);addBtn(line,candidate?"Добавить":"Удалить",()=>void manageAdminProfile(p,candidate),"ghost");row.appendChild(line);root.appendChild(row);
+  }
+}
+async function loadAdminProfiles(){
+  if(!isOwner()||!capability("manage_admins")||adminsLoading||mutation)return;
+  adminsLoading=true;renderAdmin();
+  try{if(!isTelegram)adminProfiles=readLocal(adminsKey,[]);else adminProfiles=(await request("list_admins")).admins||[];renderAdminProfileList(adminProfiles)}
+  catch(e){notice("adminProfileNotice",errorText(e),true)}
+  finally{adminsLoading=false;if(isOrganizer())renderAdmin()}
+}
+$("refreshAdminProfiles").onclick=()=>loadAdminProfiles();
+$("adminProfileForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!isOwner()||!capability("manage_admins")||findAdminBusy||mutation)return;
+  const q=$("adminProfileQuery").value.trim();if(!q)return;
+  findAdminBusy=true;renderAdmin();notice("adminProfileNotice","");
+  try{
+    let profiles;
+    if(!isTelegram){const n=q.replace(/^@/,"");profiles=/^[a-z0-9_]{1,32}$/i.test(n)?[{telegram_id:"demo-"+n,username:n,first_name:"Демо-администратор"}]:[]}
+    else profiles=(await request("find_admin",{query:q})).profiles||[];
+    renderAdminProfileList(profiles,true);
+  }catch(e){notice("adminProfileNotice",errorText(e),true)}
+  finally{findAdminBusy=false;if(isOrganizer())renderAdmin()}
+});
+async function manageAdminProfile(p,active){
+  if(!isOwner()||!capability("manage_admins")||mutation)return;
+  if(!await confirmAction((active?"Назначить администратором ":"Отозвать права администратора у ")+profileName(p)+" (ID: "+p.telegram_id+")?"+(active?" Доступ билетёра, если был, будет заменён расширенными правами.":"")))return;
+  if(!beginMutation())return;renderAdmin();
+  try{
+    if(!isTelegram){let list=readLocal(adminsKey,[]).filter(x=>String(x.telegram_id)!==String(p.telegram_id));if(active){list.push(p);writeLocal(sellersKey,readLocal(sellersKey,[]).filter(x=>String(x.telegram_id)!==String(p.telegram_id)))}writeLocal(adminsKey,list)}
+    else await request(active?"add_admin":"remove_admin",{telegram_id:Number(p.telegram_id)});
+    if(active){$("adminProfileCandidates").replaceChildren();$("adminProfileQuery").value=""}
+    notice("adminProfileNotice",active?"Администратор добавлен. После обновления он получит расширенный доступ.":"Административный доступ отозван.");
+  }catch(e){notice("adminProfileNotice",errorText(e),true)}
+  finally{endMutation();loadAdminProfiles()}
 }
 $("retry").onclick=()=>refresh(true);
 function demo(){
