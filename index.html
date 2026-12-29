@@ -7,6 +7,7 @@
 <title>otrajenie — Semey Rock</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0e;--ink:#f3f1f4;--muted:#a7a3ad;--line:#ffffff21;--red:#590d22;--purple:#240046;--pink:#dc93ac;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07070a;color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #de9cbb;outline-offset:4px}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{color:inherit}svg{display:block}h1,h2,h3,p{margin:0}button[hidden],section[hidden],div[hidden],span[hidden],a[hidden]{display:none!important}
@@ -17,6 +18,43 @@
 .booking{padding-top:23px}.section-title{font-size:24px;font-weight:660;letter-spacing:-.045em;line-height:1.15;margin:0 0 9px}.lead{font-size:13px;color:var(--muted);line-height:1.5}.field{display:block;margin:21px 0 0}.field span{display:block;font-size:12px;font-weight:600;color:#ddd7df;margin-bottom:5px}.field input,.field textarea{display:block;width:100%;padding:11px 0 10px;border:none;border-bottom:1px solid #ffffff40;border-radius:0;background:transparent;color:white;outline:none;resize:vertical}.field input:focus,.field textarea:focus{outline:none;border-color:#d35272}.field input::placeholder,.field textarea::placeholder{color:#827d89}.field textarea{min-height:47px}.fixed-row{display:flex;justify-content:space-between;align-items:center;padding:19px 0 14px;border-bottom:1px solid var(--line);color:#ddd6e0;font-size:13px}.fixed-row b{color:#fff;font-size:18px}.primary{width:100%;padding:15px 16px;border:1px solid #b34d6d52;border-radius:2px;background:linear-gradient(105deg,var(--red),var(--purple));color:#fff;font-weight:650;font-size:15px;letter-spacing:.01em}.booking .primary{margin-top:21px}.ghost{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 12px;background:transparent;border:1px solid var(--line);border-radius:2px;color:#e7dfe9;font-weight:600;font-size:13px}.text-button{background:none;border:0;color:#dca5cc;padding:0;font-size:13px;font-weight:650}.fine{font-size:11px;color:var(--muted);margin:13px 0;line-height:1.55}.alert{margin-top:12px;padding:10px 0 10px 12px;border-left:2px solid #a56ec2;color:#ded2e5;font-size:13px}.alert.error{border-color:#f0878a;color:#f1b2b4}.account{margin-top:26px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.account strong{font-weight:600;color:#dbd7df}.account small{font-size:11px;color:#8b8792}.account code{font-size:11px;color:#d7cfe0;word-break:break-all}.footer{padding:15px 22px calc(18px + var(--safe));border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:12px}.footer .text-button{font-size:11px}
 .page{padding:28px 22px 38px;min-height:calc(100dvh - 130px)}.page-title{font-size:31px;font-weight:700;letter-spacing:-.055em;margin-bottom:3px}.ticket{margin:30px auto 0;max-width:390px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0}.ticket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:21px}.ticket-head h3{font-size:25px;letter-spacing:-.04em}.ticket-note{font-size:12px;color:#aaa3b1}.qr-wrap{width:218px;height:218px;background:#fff;padding:9px;margin:0 auto 17px;display:grid;place-items:center}.qr-wrap canvas{width:200px;height:200px}.ticket-id{text-align:center;font:12px monospace;word-break:break-all;color:#d2ccd6;margin:12px 0 4px}.ticket-status{text-align:center;font-size:13px;color:#95d2a9}.ticket-status.used{color:#f5bd76}.ticket-data{display:grid;grid-template-columns:1fr auto;gap:10px;margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px}.ticket-data span{color:var(--muted)}.ticket-data b{text-align:right}.ticket-actions{display:flex;gap:10px;margin-top:16px}.ticket-actions>*{flex:1}.empty{padding:34px 0;border-bottom:1px solid var(--line);color:var(--muted)}.empty h3{font-size:19px;color:var(--ink);margin-bottom:6px}.empty .primary{margin-top:20px}
 .admin-tools{margin-top:20px}.limit-settings{padding:22px 0 17px;border-bottom:1px solid var(--line)}.limit-settings h3{font-size:17px;font-weight:650;letter-spacing:-.015em}.limit-line{display:flex;align-items:end;gap:14px;margin-top:14px}.limit-line label{flex:1;min-width:0;font-size:12px;color:var(--muted)}.limit-line input{display:block;width:100%;margin-top:4px;padding:8px 0;border:0;border-bottom:1px solid #ffffff40;border-radius:0;background:none;color:white;font-size:24px;font-weight:650}.limit-line .ghost{white-space:nowrap}.limit-line input:disabled{opacity:.5}.admin-row{border-top:1px solid var(--line);padding:17px 0;display:flex;justify-content:space-between;gap:15px;align-items:center}.admin-row h3{font-size:15px}.admin-row p{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:24px 0;border-bottom:1px solid var(--line);gap:12px}.stats b{font-size:28px;display:block;line-height:1.1}.stats span{font-size:11px;color:var(--muted)}.demo-banner{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 22px;background:#24142c;color:#e9cbe8;font-size:11px;border-bottom:1px solid var(--line)}.demo-banner a{font-weight:650;text-decoration:underline}.preview-controls{padding:10px 22px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#938c9b;font-size:11px;border-top:1px solid var(--line)}.preview-controls button{font-size:11px;padding:6px 8px}
+
+.admin-nav{display:flex;gap:17px;flex-wrap:wrap;align-items:center;margin:18px 0;border-bottom:1px solid var(--line)}
+.admin-nav button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:600;font-size:13px;padding:8px 0;white-space:nowrap}
+.admin-nav button.active{border-bottom-color:#cf5d85;color:var(--ink)}
+.admin-panel{padding:9px 0 10px}
+.admin-panel h3{font-weight:650;font-size:19px;letter-spacing:-.025em;margin-bottom:5px}
+.scan-form{margin:16px 0;display:flex;align-items:flex-end;gap:10px}
+.scan-form .field{flex:1;min-width:0;margin:0}
+.scan-form .ghost{white-space:nowrap}
+.scan-form input{font-family:ui-monospace,monospace;font-size:13px}
+.scan-actions{display:flex;gap:8px;margin:12px 0}
+.scan-actions .ghost{white-space:nowrap}
+#scanReader{width:100%;margin:12px 0;background:#060608;min-height:100px}
+#scanReader video{max-width:100%}
+.scan-result{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:18px 0}
+.scan-result h3{font-size:19px;letter-spacing:.025em}
+.scan-result.valid h3{color:#8be6aa}.scan-result.used h3{color:#f3c27c}.scan-result.invalid h3{color:#f1848a}
+.scan-result .primary{margin-top:14px}
+.scan-result p{color:#d7d2da;font-size:13px;white-space:pre-line;margin:6px 0}
+.scan-result .ticket-id{text-align:left;font-size:12px}
+.roster-controls{margin:0 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.filters button{padding:6px 0;background:none;border:0;border-bottom:1px solid transparent;color:var(--muted);font-size:12px}
+.filters button.active{color:white;border-color:#c46c9b}
+.guest-row,.seller-row{border-bottom:1px solid var(--line);padding:15px 0;display:flex;flex-direction:column;gap:7px}
+.guest-line,.seller-line{display:flex;align-items:flex-start;gap:9px;justify-content:space-between}
+.guest-row .row-name,.seller-row .row-name{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.row-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.row-status{font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:#b0d6ba}
+.row-status.cancelled{color:#f0a7aa}.row-status.checked_in{color:#f3c27c}
+.row-controls{display:flex;gap:16px;flex-wrap:wrap}.row-controls button{background:none;border:0;padding:2px 0;color:#d9a8ca;font-size:12px;font-weight:650}.row-controls .danger{color:#e9a6a8}
+.seller-row .ghost{padding:6px 9px;font-size:12px;white-space:nowrap}
+#sellerCandidates{margin:7px 0 15px}
+#registrationToggle{white-space:nowrap}
+.status-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.status-row h3{font-size:16px;margin:0 0 4px}
+
 @media(min-width:621px){.shell{box-shadow:0 0 90px #000a}.header,.content,.page,.hero,.footer{padding-left:34px;padding-right:34px}.hero{height:420px}.brand{width:120px}}@media(max-width:360px){.header,.content,.page,.hero,.footer{padding-left:16px;padding-right:16px}.nav{gap:11px}.nav button{font-size:11px}.brand{width:83px}.eventinfo{gap:10px}.acts strong{font-size:15px}}
 </style>
 </head>
@@ -82,17 +120,47 @@
 <section class="page" id="adminPage" hidden>
 <h2 class="page-title">Организатор</h2><p class="lead" id="adminSubtitle">Управление доступом на мероприятие</p>
 <div class="stats"><div><b id="statReserved">—</b><span>Регистраций</span></div><div><b id="statFree">—</b><span>Свободно</span></div><div><b id="statAdmitted">—</b><span>В зале</span></div></div>
-<section class="limit-settings" id="limitSettings" hidden>
-<h3>Лимит регистрации</h3><p class="lead">Вместимость зала: <strong id="hallCapacity">100</strong>. Сколько мест открыть для регистрации?</p>
-<form id="limitForm"><div class="limit-line"><label for="registrationLimit">Доступно для бронирования<input id="registrationLimit" type="number" inputmode="numeric" step="1" min="0" max="100" value="100" required></label><button type="submit" class="ghost" id="saveLimit" disabled>Применить</button></div></form>
-<p class="fine" id="limitHint">Лимит не может быть ниже количества действующих броней.</p><div id="limitMessage" class="alert" role="status" hidden></div>
+<nav class="admin-nav" aria-label="Панель организатора">
+  <button type="button" data-admin-tab="scan" class="active">Сканер</button>
+  <button type="button" data-admin-tab="guests">Гости</button>
+  <button type="button" data-admin-tab="settings" id="adminSettingsNav" hidden>Настройки</button>
+  <button type="button" data-admin-tab="sellers" id="adminSellersNav" hidden>Билетёры</button>
+</nav>
+<div id="adminOffline" class="alert" hidden>Для работы с реальными регистрациями нужно обновить серверный API.</div>
+<section class="admin-panel" id="scanPanel">
+  <h3>Проверка билета</h3><p class="lead">Сканируй QR-код или введи код вручную.</p>
+  <div class="scan-actions"><button type="button" id="scanCamera" class="primary" disabled>Сканировать QR</button><button type="button" class="ghost" id="stopCamera" hidden>Стоп</button></div>
+  <div id="scanReader" hidden></div>
+  <form class="scan-form" id="lookupForm"><label class="field"><span>Код билета</span><input id="lookupCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" required maxlength="100" autocapitalize="characters" spellcheck="false"></label><button class="ghost" id="lookupSubmit" type="submit" disabled>Проверить</button></form>
+  <div id="scanNotice" class="alert" role="status" hidden></div>
+  <div id="scanResult" class="scan-result" aria-live="polite" hidden>
+    <h3 id="scanTitle"></h3><p id="scanGuest"></p><p id="scanMeta"></p><div class="ticket-id" id="scanCode"></div>
+    <button type="button" id="checkInButton" class="primary" hidden>Отметить вход</button>
+    <button type="button" id="nextTicket" class="text-button" style="margin-top:13px">Следующий билет</button>
+  </div>
 </section>
-<div class="admin-tools">
-<div class="admin-row"><div><h3>Проверка билета</h3><p>Камера и ручной ввод QR-кода</p></div><button class="ghost" disabled>Сканировать</button></div>
-<div class="admin-row"><div><h3>Список гостей</h3><p>Поиск, отметка входа и отмена брони</p></div><button class="ghost" disabled>Открыть</button></div>
-<div id="manageAdmins" class="admin-row" hidden><div><h3>Организаторы</h3><p>Управление помощниками и регистрацией</p></div><button class="ghost" disabled>Настроить</button></div>
-</div>
-<div class="alert">Серверная авторизация подключена. Операции регистрации и контроля входа будут активированы после проверки Telegram ID.</div>
+<section class="admin-panel" id="guestsPanel" hidden>
+  <div class="guest-line"><h3>Список гостей</h3><button id="refreshGuests" class="text-button" type="button">Обновить</button></div>
+  <div class="roster-controls"><label class="field"><span>Найти гостя</span><input id="guestSearch" type="search" placeholder="Имя, контакт или код билета"></label>
+  <div class="filters"><button type="button" data-filter="all" class="active">Все</button><button type="button" data-filter="confirmed">Ожидаются</button><button type="button" data-filter="checked_in">В зале</button><button type="button" data-filter="cancelled">Отменённые</button></div></div>
+  <p id="guestCount" class="lead"></p><div id="guestRows"></div><div id="guestNotice" class="alert" role="status" hidden></div>
+</section>
+<section class="admin-panel" id="settingsPanel" hidden>
+  <div id="registrationSettings" class="status-row"><div><h3>Регистрация</h3><p class="lead" id="registrationSettingState">Закрыта</p></div><button id="registrationToggle" type="button" class="ghost" disabled>Открыть</button></div>
+  <section class="limit-settings" id="limitSettings" hidden>
+    <h3>Лимит регистрации</h3><p class="lead">Вместимость зала: <strong id="hallCapacity">100</strong>. Сколько мест открыть для регистрации?</p>
+    <form id="limitForm"><div class="limit-line"><label for="registrationLimit">Доступно для бронирования<input id="registrationLimit" type="number" inputmode="numeric" step="1" min="0" max="100" value="100" required></label><button type="submit" class="ghost" id="saveLimit" disabled>Применить</button></div></form>
+    <p class="fine" id="limitHint">Лимит не может быть ниже количества действующих броней.</p><div id="limitMessage" class="alert" role="status" hidden></div>
+  </section>
+  <div id="settingsNotice" class="alert" role="status" hidden></div>
+</section>
+<section class="admin-panel" id="sellersPanel" hidden>
+  <h3>Добавить билетёра</h3><p class="lead">Попроси билетёра один раз открыть эту Mini App. Затем найди его Telegram-аккаунт и подтверди добавление.</p>
+  <form class="scan-form" id="sellerForm"><label class="field"><span>Telegram username или ID</span><input id="sellerQuery" required maxlength="33" placeholder="@username или Telegram ID" autocomplete="off" autocapitalize="none"></label><button class="ghost" type="submit" id="findSeller" disabled>Найти</button></form>
+  <div id="sellerCandidates"></div><div id="sellerNotice" class="alert" role="status" hidden></div>
+  <div class="seller-line" style="margin-top:23px"><h3>Активные билетёры</h3><button class="text-button" id="refreshSellers" type="button">Обновить</button></div>
+  <div id="sellerRows"></div>
+</section>
 </section>
 <footer class="footer"><span>Semey Rock · 2027</span><button id="retry" class="text-button" hidden>Обновить данные</button><a href="https://t.me/semey_rock_bot" target="_blank" rel="noopener">Telegram ↗</a></footer>
 <div class="preview-controls" id="previewControls" hidden><span>Локальный демонстрационный режим</span><button id="previewRole" class="ghost">Режим организатора</button></div>
@@ -104,96 +172,136 @@ const tg = window.Telegram?.WebApp;
 const initData = typeof tg?.initData === "string" ? tg.initData : "";
 const isTelegram = initData.length > 0;
 const inTelegram = isTelegram || (typeof tg?.platform === "string" && tg.platform !== "unknown" && tg.platform !== "");
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 const storeKey = "semey-rock-gig-preview-v1";
-const baseline = {capacity:100,registration_limit:100,available:100,registered:0,registration_open:false};
-const limitStoreKey=storeKey+"-limit";
-let session = null, currentTab = "event", previewAdmin = false;
-let pending=false, qrReady=false, limitPending=false;
-function text(id,val){$(id).textContent=val ?? ""}
-function show(id, yes=true){$(id).hidden=!yes}
-function loadDemo(){try{return JSON.parse(localStorage.getItem(storeKey)||"null")}catch{return null}}
-function writeDemo(ticket){try{localStorage.setItem(storeKey,JSON.stringify(ticket))}catch{}}
-function loadDemoLimit(){try{const raw=localStorage.getItem(limitStoreKey),n=raw===null?100:Number(raw);return Number.isInteger(n)&&n>=0&&n<=100?n:100}catch{return 100}}
-function storeDemoLimit(n){try{localStorage.setItem(limitStoreKey,String(n))}catch{}}
-function registrationLimit(a,event){return a?.registration_limit??event?.registration_limit??a?.capacity??100}
-function hallCapacity(a,event){return event?.capacity??a?.capacity??100}
-function canSetLimit(){return session?.user?.role==="owner"&&(!isTelegram||session?.capabilities?.set_registration_limit===true)}
-function limitMessage(message,error=false){text("limitMessage",message);show("limitMessage",!!message);$("limitMessage").classList.toggle("error",error)}
+const limitKey=storeKey+"-limit",openKey=storeKey+"-open",sellersKey=storeKey+"-sellers";
+const baseline={capacity:100,registration_limit:100,available:100,registered:0,checked_in:0,registration_open:false};
+let session=null,currentTab="event",adminPart="scan",previewAdmin=false;
+let pending=false,mutation=false,limitPending=false,adminBusy=false,refreshing=false,revision=0,qrReady=false;
+let selectedTicket=null,guestFilter="all",guests=[],sellers=[],guestsLoading=false,sellersLoading=false,findBusy=false,lookupBusy=false;
+let scanner=null,scanWanted=false,nativeScanOpen=false,cameraStarting=false;
 
-function genCode(){const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let n="";for(let i=0;i<16;i++){let b;do{b=crypto.getRandomValues(new Uint8Array(1))[0]}while(b>=Math.floor(256/chars.length)*chars.length);n+=chars[b%chars.length]}return n.match(/.{4}/g).join("-")}
-function statusMessage(message,error=false){text("formError",message);show("formError",Boolean(message));$("formError").classList.toggle("error",error)}
+function text(id,value){$(id).textContent=value??""}
+function show(id,yes=true){$(id).hidden=!yes}
+function readLocal(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+function loadDemo(){return readLocal(storeKey,null)}
+function genCode(){const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let t="";while(t.length<16){let b=crypto.getRandomValues(new Uint8Array(1))[0];if(b<Math.floor(256/chars.length)*chars.length)t+=chars[b%chars.length]}return t.match(/.{4}/g).join("-")}
+function demoAvailability(){const t=loadDemo(),r=t&&t.status!=="cancelled"?1:0,n=Number(readLocal(limitKey,100));const limit=Math.max(r,Number.isInteger(n)&&n>=0&&n<=100?n:100);return {...baseline,registration_limit:limit,available:limit-r,registered:r,checked_in:t?.status==="checked_in"?1:0,registration_open:readLocal(openKey,true)!==false}}
+function demoUpdate(){if(!session)return;const t=loadDemo();session.availability=demoAvailability();session.ticket=t&&t.status!=="cancelled"?t:null}
+function registrationLimit(a=session?.availability,e=session?.event){return a?.registration_limit??e?.registration_limit??a?.capacity??100}
+function hallCapacity(a=session?.availability,e=session?.event){return e?.capacity??a?.capacity??100}
+function isOwner(){return session?.user?.role==="owner"}
+function isOrganizer(){return isOwner()||session?.user?.role==="assistant"}
+function capability(name){return !isTelegram?(name==="register"||isOrganizer()&&(isOwner()||["scan","list_guests"].includes(name))):session?.capabilities?.[name]===true}
+function errorText(e){const map={INVALID_TELEGRAM_AUTH:"Telegram не подтвердил авторизацию. Закрой приложение и открой его заново.",ACCESS_DENIED:"У тебя нет доступа к этой операции.",REGISTRATION_CLOSED:"Регистрация закрыта.",SOLD_OUT:"Свободных мест больше нет.",LIMIT_BELOW_RESERVED:"Лимит ниже количества действующих броней.",INVALID_LIMIT:"Недопустимый лимит мест.",INVALID_INPUT:"Проверь введённые данные.",PROFILE_NOT_FOUND:"Аккаунт не найден. Попроси билетёра открыть Mini App.",CANNOT_CHANGE_OWNER:"Нельзя изменить права главного администратора.",CANNOT_CANCEL:"Билет уже использован или отменён.",UNKNOWN_ACTION:"Обновление серверного API ещё не установлено."};return map[e?.code]||"Не удалось выполнить операцию. Проверь интернет и попробуй ещё раз."}
+function notice(id,message,error=false){text(id,message);show(id,Boolean(message));$(id).classList.toggle("error",error)}
+function applyData(data){if(!session)return;if(data?.availability)session.availability=data.availability;if(data?.event)session.event=data.event}
+function beginMutation(){if(mutation)return false;mutation=true;revision++;return true}
+function endMutation(){mutation=false;revision++;render()}
+function formatTime(value,event=session?.event){try{return new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:event?.timezone||"Asia/Almaty"}).format(new Date(value))}catch{return ""}}
+function formatTimestamp(value){if(!value)return "";try{return new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"medium",timeZone:"Asia/Almaty"}).format(new Date(value))}catch{return ""}}
+async function request(action,payload={}){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
+  try{
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,action,initData}),signal:c.signal});
+    let data;try{data=await res.json()}catch{throw new Error("Некорректный ответ сервера")}
+    if(!res.ok||!data.success){let e=new Error(data.code||data.message||"Ошибка сервера");e.code=data.code;e.status=res.status;throw e}
+    return data
+  }finally{clearTimeout(timer)}
+}
+
 function tab(name){
-  if(name==="admin" && session?.user?.role!=="owner" && session?.user?.role!=="assistant")return;
+  if(name==="admin"&&!isOrganizer())return;
+  if(currentTab==="admin"&&name!=="admin")void stopScanner();
   currentTab=name;
   for(const n of ["event","ticket","admin"]){show(n+"Page",n===name);$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===name)}
   if(name==="ticket")renderTicket();
-  if(name==="admin")renderAdmin();
-  if(name==="event" && isTelegram)refresh(false);
+  if(name==="admin")openAdminTab(adminPart);
+  if(name==="event"&&isTelegram)refresh(false);
   window.scrollTo({top:0,behavior:"instant"});
 }
 document.querySelectorAll("[data-tab]").forEach(el=>el.addEventListener("click",()=>tab(el.dataset.tab)));
 $("brandLink").addEventListener("click",e=>{e.preventDefault();tab("event")});
-async function request(action,payload={}){
-  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),15000);
-  try{
-    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,initData,...payload}),signal:c.signal});
-    let data;try{data=await res.json()}catch{throw new Error("Некорректный ответ сервера")}
-    if(!res.ok||!data.success){let e=new Error(data.code||data.message||"Ошибка сервера");e.code=data.code;e.status=res.status;throw e}
-    return data
-  }finally{clearTimeout(timeout)}
+
+function openAdminTab(part){
+  if(!isOrganizer())return;
+  if(["settings","sellers"].includes(part)&&!isOwner())part="scan";
+  if(adminPart==="scan"&&part!=="scan")void stopScanner();
+  adminPart=part;
+  for(const id of ["scan","guests","settings","sellers"])show(id+"Panel",id===part);
+  document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.dataset.adminTab===part));
+  renderAdmin();
+  if(part==="guests")loadGuests();
+  if(part==="sellers")loadSellers();
 }
-function formatTime(value,event){try{return new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:event.timezone||"Asia/Almaty"}).format(new Date(value))}catch{return ""}}
+document.querySelectorAll("[data-admin-tab]").forEach(el=>el.onclick=()=>openAdminTab(el.dataset.adminTab));
+
 function render(){
-  const event=session?.event, user=session?.user, a=session?.availability, ticket=session?.ticket;
-  if(event){text("venue",event.venue?.includes("Исток")?"Лаундж-бар Istok":event.venue);text("address",event.address+" · 0 этаж");text("doorsTime",formatTime(event.doors_at,event)+" / открытие дверей");text("startTime",formatTime(event.starts_at,event)+" / начало концерта")}
-  const limit=registrationLimit(a,event);text("available",a?.available ?? "—");text("capacity",limit);
+  const event=session?.event,user=session?.user,a=session?.availability,ticket=session?.ticket;
+  if(event){
+    text("venue",event.venue?.includes("Исток")?"Лаундж-бар Istok":event.venue);
+    text("address",event.address+" · 0 этаж");
+    text("doorsTime",formatTime(event.doors_at,event)+" / открытие дверей");
+    text("startTime",formatTime(event.starts_at,event)+" / начало концерта");
+  }
+  const limit=registrationLimit(a,event);
+  text("available",a?.available??"—");text("capacity",limit);
   $("fill").style.width=a&&limit>0?Math.max(0,Math.min(100,100*a.available/limit))+"%":"0%";
-  const open=!!a?.registration_open, hasTicket=!!ticket, canRegister=!!session&&open&&a?.available>0&&!hasTicket;
+  const open=!!a?.registration_open,hasTicket=!!ticket,canRegister=!!session&&open&&a?.available>0&&!hasTicket&&capability("register");
   text("availabilityState",!session?"Нет соединения":open?(a.available>0?"Регистрация открыта":"Мест нет"):"Регистрация пока закрыта");
   $("availabilityState").classList.toggle("open",open&&a.available>0);
-  $("submit").disabled=!canRegister||pending;
-  text("submit",hasTicket?"Билет уже получен":!session?"Нет соединения":!open?"Регистрация пока закрыта":a.available<=0?"Все места заняты":pending?"Оформляем…":isTelegram?"Получить бесплатный билет":"Получить тестовый билет");
-  if(user){text("accountName",isTelegram?(user.username?"@"+user.username:user.first_name||"Telegram"):previewAdmin?"Организатор · демо":"Гость · демо");text("accountDetail",isTelegram?"Telegram ID: "+user.id+" · "+(user.role==="owner"?"главный администратор":user.role==="assistant"?"организатор":"гость"):"Данные не отправляются на сервер");show("copyId",isTelegram);if(!$("name").value&&isTelegram)$("name").value=[user.first_name,user.last_name].filter(Boolean).join(" ");if(!$("contact").value&&isTelegram&&user.username)$("contact").value="@"+user.username}
-  const admin=user?.role==="owner"||user?.role==="assistant";
-  show("tabAdmin",admin);
-  if(hasTicket){show("guestStatus");text("guestStatus","У тебя уже есть билет. Открой «Мой билет» в шапке.");show("bookingForm",false)}else{show("bookingForm");show("guestStatus",false)}
+  $("submit").disabled=!canRegister||pending||mutation;
+  text("submit",hasTicket?"Билет уже получен":!session?"Нет соединения":!open?"Регистрация пока закрыта":a.available<=0?"Все места заняты":!capability("register")?"Регистрация ещё не подключена":pending?"Оформляем…":isTelegram?"Получить бесплатный билет":"Получить тестовый билет");
+  if(user){
+    text("accountName",isTelegram?(user.username?"@"+user.username:user.first_name||"Telegram"):previewAdmin?"Организатор · демо":"Гость · демо");
+    text("accountDetail",isTelegram?"Telegram ID: "+user.id+" · "+(user.role==="owner"?"главный администратор":user.role==="assistant"?"билетёр":"гость"):"Данные не отправляются на сервер");
+    show("copyId",isTelegram);
+    if(!$("name").value&&isTelegram)$("name").value=[user.first_name,user.last_name].filter(Boolean).join(" ");
+    if(!$("contact").value&&isTelegram&&user.username)$("contact").value="@"+user.username;
+  }
+  show("tabAdmin",isOrganizer());show("bookingForm",!hasTicket);show("guestStatus",hasTicket);
+  if(hasTicket)text("guestStatus","У тебя уже есть билет. Открой «Мой билет» в шапке.");
   if(currentTab==="ticket")renderTicket();
-  if(currentTab==="admin"){if(admin)renderAdmin();else tab("event")}
+  if(currentTab==="admin"){
+    if(!isOrganizer()){guests=[];sellers=[];selectedTicket=null;tab("event");return}
+    if(!isOwner()&&["settings","sellers"].includes(adminPart)){openAdminTab("scan");return}
+    renderAdmin();
+  }
 }
 async function refresh(initial=true){
-  if(!isTelegram||pending)return;
+  if(!isTelegram||mutation||pending||refreshing)return;
+  refreshing=true;const rev=revision;
   try{
-    const data=await request("bootstrap");
-    session=data; render();show("retry",false);statusMessage("");
+    const data=await request("bootstrap");if(rev!==revision)return;
+    session=data;render();show("retry",false);notice("formError","");
   }catch(e){
-    if(initial||!session){session=null;render();text("accountName","Не удалось подключиться");text("accountDetail",e.status===401?"Закрой Mini App и открой через бота заново":"Проверь интернет и повтори попытку");statusMessage(e.code==="INVALID_TELEGRAM_AUTH"?"Telegram не подтвердил авторизацию. Открой приложение заново из бота.":"Не удалось загрузить данные. Попробуй обновить.",true)}
+    if(rev!==revision)return;
+    // Expired Telegram credentials cannot be used for cached administrative access.
+    if(initial||!session||e.status===401){
+      session=null;render();text("accountName","Не удалось подключиться");
+      text("accountDetail",e.status===401?"Закрой Mini App и открой через бота заново":"Проверь интернет и повтори попытку");
+      notice("formError",errorText(e),true);
+    }
     show("retry");
-  }
+  }finally{refreshing=false}
 }
 function renderTicket(){
-  const ticket=session?.ticket;
-  show("emptyTicket",!ticket);show("ticketContent",!!ticket);
-  if(!ticket)return;
-  text("ticketName",ticket.full_name);text("ticketCode",ticket.ticket_code);
-  text("ticketStatus",!isTelegram?"ТЕСТОВЫЙ БИЛЕТ · недействителен":ticket.status==="checked_in"?"Вход уже зарегистрирован":"Действительный билет · 1 место");
-  $("ticketStatus").classList.toggle("used",ticket.status==="checked_in");
+  const t=session?.ticket;
+  show("emptyTicket",!t);show("ticketContent",!!t);
+  if(!t)return;
+  text("ticketName",t.full_name);text("ticketCode",t.ticket_code);
+  text("ticketStatus",!isTelegram?"ТЕСТОВЫЙ БИЛЕТ · недействителен":t.status==="checked_in"?"Вход уже зарегистрирован":"Действительный билет · 1 место");
+  $("ticketStatus").classList.toggle("used",t.status==="checked_in");
   qrReady=false;
-  try{if(typeof QRious==="undefined")throw new Error("QR unavailable");new QRious({element:$("qr"),size:200,value:ticket.ticket_code,level:"M",background:"white",foreground:"black"});qrReady=true}catch{}
+  try{if(typeof QRious==="undefined")throw new Error("QR unavailable");new QRious({element:$("qr"),size:200,value:t.ticket_code,level:"M",background:"white",foreground:"black"});qrReady=true}catch{}
   $("qr").hidden=!qrReady;show("qrFallback",!qrReady);$("saveTicket").disabled=!qrReady;
 }
-function renderAdmin(){
-  const a=session?.availability,event=session?.event,owner=session?.user?.role==="owner";
-  text("statReserved",a?.registered??"—");text("statFree",a?.available??"—");text("statAdmitted","—");show("manageAdmins",owner);show("limitSettings",owner);text("adminSubtitle",owner?"Главный администратор":"Организатор");
-  if(owner){
-    const cap=hallCapacity(a,event),min=a?.registered??0,limit=registrationLimit(a,event),enabled=canSetLimit();
-    text("hallCapacity",cap);$("registrationLimit").min=String(min);$("registrationLimit").max=String(cap);
-    if(document.activeElement!==$("registrationLimit"))$("registrationLimit").value=String(limit);
-    $("registrationLimit").disabled=!enabled||limitPending;$("saveLimit").disabled=!enabled||limitPending;
-    text("limitHint",enabled?"Лимит не может быть ниже количества действующих броней ("+min+").":"Изменение лимита станет доступно после подключения серверной функции.");
-  }
-}
-async function copy(str){try{await navigator.clipboard.writeText(str);tg?.HapticFeedback?.notificationOccurred("success");return true}catch{window.prompt("Скопируй текст:",str);return false}}
+async function copy(str){try{await navigator.clipboard.writeText(str);tg?.HapticFeedback?.notificationOccurred("success");return true}catch{try{window.prompt("Скопируй текст:",str)}catch{}return false}}
+function confirmAction(message){return new Promise(resolve=>{
+  try{if(isTelegram&&typeof tg?.showConfirm==="function"&&(!tg.isVersionAtLeast||tg.isVersionAtLeast("6.2"))){tg.showConfirm(message,resolve);return}}catch{}
+  resolve(window.confirm(message));
+})}
 $("copyId").onclick=()=>{if(session?.user?.id)copy(String(session.user.id))};
 $("copyTicket").onclick=()=>{if(session?.ticket)copy(session.ticket.ticket_code)};
 $("saveTicket").onclick=()=>{
@@ -205,49 +313,267 @@ $("saveTicket").onclick=()=>{
   ctx.fillStyle="#fff";ctx.font="26px monospace";ctx.fillText(t.ticket_code,450,795,840);ctx.font="36px sans-serif";ctx.fillText(t.full_name,450,875,820);ctx.font="25px sans-serif";ctx.fillText("Лаундж-бар Istok · 1 место",450,940,820);ctx.fillStyle="#b9b1c3";ctx.fillText("Бесплатный вход по регистрации",450,1010,820);
   c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="otrajenie-ticket.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},"image/png");
 };
+
 $("bookingForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(pending||!session||!session.availability?.registration_open||session.ticket)return;
+  e.preventDefault();if(pending||!session||!session.availability?.registration_open||session.ticket||!capability("register")||session.availability.available<=0)return;
   const name=$("name").value.trim(),contact=$("contact").value.trim(),comment=$("comment").value.trim();
-  if(!name||!contact){statusMessage("Заполни имя и контакт.",true);return}
-  statusMessage("");pending=true;render();
+  if(!name||!contact){notice("formError","Заполни имя и контакт.",true);return}
+  if(!beginMutation())return;pending=true;notice("formError","");render();
   try{
-    if(!isTelegram){session.ticket={full_name:name,ticket_code:genCode(),seats:1,status:"confirmed"};writeDemo(session.ticket);const limit=registrationLimit(session.availability,session.event);session.availability={...baseline,registration_limit:limit,registered:1,available:Math.max(limit-1,0),registration_open:true}}
-    else{const d=await request("register",{full_name:name,contact,comment});session.ticket=d.ticket;if(d.availability)session.availability=d.availability}
+    if(!isTelegram){const code=genCode();const t={id:code,full_name:name,contact,comment,ticket_code:code,seats:1,status:"confirmed",created_at:new Date().toISOString()};writeLocal(storeKey,t);demoUpdate()}
+    else{const d=await request("register",{full_name:name,contact,comment});session.ticket=d.ticket;applyData(d)}
     render();tab("ticket");
-  }catch(err){statusMessage(err.code==="UNKNOWN_ACTION"?"Регистрация ещё не активирована на сервере.":err.code==="SOLD_OUT"?"Свободных мест больше нет.":err.code==="REGISTRATION_CLOSED"?"Регистрация закрыта.":"Не удалось оформить билет. Попробуй ещё раз.",true)}
-  finally{pending=false;render()}
+  }catch(e){notice("formError",errorText(e),true)}
+  finally{pending=false;endMutation()}
 });
-$("limitForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(!canSetLimit()||limitPending)return;
-  const raw=$("registrationLimit").value,n=Number(raw),a=session.availability,cap=hallCapacity(a,session.event),reserved=a?.registered??0;
-  if(raw.trim()===""||!Number.isInteger(n)||n<reserved||n>cap){
-    limitMessage("Введите целое число от "+reserved+" до "+cap+".",true);return;
+
+function renderAdmin(){
+  const a=session?.availability,owner=isOwner();
+  text("statReserved",a?.registered??"—");text("statFree",a?.available??"—");text("statAdmitted",a?.checked_in??"—");
+  show("adminSettingsNav",owner);show("adminSellersNav",owner);show("limitSettings",owner);
+  text("adminSubtitle",owner?"Главный администратор":"Билетёр");
+  show("adminOffline",isTelegram&&!session?.capabilities?.scan);
+  $("lookupSubmit").disabled=!capability("scan")||lookupBusy||mutation;
+  $("scanCamera").disabled=!capability("scan")||lookupBusy||mutation||cameraStarting||scanWanted||nativeScanOpen;
+  $("checkInButton").disabled=mutation||!capability("scan");
+  $("refreshGuests").disabled=!capability("list_guests")||guestsLoading;
+  $("findSeller").disabled=!capability("manage_sellers")||findBusy||mutation;
+  $("refreshSellers").disabled=!capability("manage_sellers")||sellersLoading;
+  if(owner){
+    const cap=hallCapacity(),min=a?.registered??0,limit=registrationLimit(),enabled=capability("set_registration_limit");
+    text("hallCapacity",cap);$("registrationLimit").min=String(min);$("registrationLimit").max=String(cap);
+    if(document.activeElement!==$("registrationLimit")||limitPending)$("registrationLimit").value=String(limit);
+    $("registrationLimit").disabled=!enabled||limitPending||mutation;$("saveLimit").disabled=!enabled||limitPending||mutation;
+    text("limitHint",enabled?"Лимит не может быть ниже количества действующих броней ("+min+").":"Изменение лимита станет доступно после подключения серверной функции.");
+    const opened=!!a?.registration_open;text("registrationSettingState",opened?"Регистрация открыта":"Регистрация закрыта");text("registrationToggle",opened?"Закрыть":"Открыть");
+    $("registrationToggle").disabled=!capability("set_registration_open")||mutation;
   }
-  limitPending=true;renderAdmin();limitMessage("");
+}
+$("limitForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!capability("set_registration_limit")||!isOwner()||limitPending)return;
+  const raw=$("registrationLimit").value,n=Number(raw),a=session.availability,cap=hallCapacity(),reserved=a?.registered??0;
+  if(raw.trim()===""||!Number.isInteger(n)||n<reserved||n>cap){notice("limitMessage","Введите целое число от "+reserved+" до "+cap+".",true);return}
+  if(!beginMutation())return;limitPending=true;renderAdmin();notice("limitMessage","");
   try{
-    if(!isTelegram){storeDemoLimit(n);session.availability={...a,registration_limit:n,available:n-reserved};}
-    else{const data=await request("set_registration_limit",{registration_limit:n});if(data.availability)session.availability=data.availability;if(data.event)session.event=data.event;else if(session.event)session.event.registration_limit=n;}
-    limitMessage("Лимит регистрации: "+n+" мест.");
-  }catch(err){limitMessage(err.code==="LIMIT_BELOW_RESERVED"?"Лимит ниже количества действующих броней.":"Не удалось изменить лимит.",true)}
-  finally{limitPending=false;render();}
+    if(!isTelegram){writeLocal(limitKey,n);demoUpdate()}
+    else applyData(await request("set_registration_limit",{registration_limit:n}));
+    $("registrationLimit").value=String(n);notice("limitMessage","Лимит регистрации: "+n+" мест.");
+  }catch(e){notice("limitMessage",errorText(e),true)}
+  finally{limitPending=false;endMutation()}
 });
+$("registrationToggle").onclick=async()=>{
+  if(!isOwner()||!capability("set_registration_open")||mutation)return;
+  const opened=!session.availability.registration_open;
+  if(!await confirmAction(opened?"Открыть регистрацию для всех гостей?":"Закрыть регистрацию? Уже выданные билеты сохранятся."))return;
+  if(!beginMutation())return;renderAdmin();
+  try{if(!isTelegram){writeLocal(openKey,opened);demoUpdate()}else applyData(await request("set_registration_open",{registration_open:opened}));notice("settingsNotice",opened?"Регистрация открыта.":"Регистрация закрыта.")}
+  catch(e){notice("settingsNotice",errorText(e),true)}
+  finally{endMutation()}
+};
+
+function normalCode(v){return String(v??"").trim().toUpperCase().replace(/[\s-]/g,"").match(/.{1,4}/g)?.join("-")||""}
+function showScanResult(result){
+  const code=result?.code,ticket=result?.ticket;
+  selectedTicket=code==="VALID_TICKET"?ticket:null;
+  show("scanResult");$("scanResult").classList.toggle("valid",code==="VALID_TICKET"||code==="ACCESS_GRANTED");$("scanResult").classList.toggle("used",code==="ALREADY_CHECKED_IN");$("scanResult").classList.toggle("invalid",!["VALID_TICKET","ACCESS_GRANTED","ALREADY_CHECKED_IN"].includes(code));
+  const labels={VALID_TICKET:"ДОСТУП РАЗРЕШЁН",ACCESS_GRANTED:"ВХОД ОТМЕЧЕН",ALREADY_CHECKED_IN:"УЖЕ ИСПОЛЬЗОВАН",TICKET_CANCELLED:"БИЛЕТ ОТМЕНЁН",INVALID_TICKET:"НЕДЕЙСТВИТЕЛЬНЫЙ БИЛЕТ"};
+  text("scanTitle",labels[code]||"БИЛЕТ НЕ ПРОШЁЛ ПРОВЕРКУ");
+  text("scanGuest",ticket?[ticket.full_name,ticket.contact||(ticket.telegram_username?"@"+ticket.telegram_username:""),ticket.seats+" место"].filter(Boolean).join("\n"):"Код отсутствует в списке действующих билетов.");
+  text("scanMeta",ticket?.checked_in_at?"Первый вход: "+formatTimestamp(ticket.checked_in_at):code==="VALID_TICKET"?"Билет действителен. Подтверди вход.":"");
+  text("scanCode",ticket?.ticket_code||"");
+  show("checkInButton",!!selectedTicket);
+  if(isTelegram){try{tg.HapticFeedback?.notificationOccurred(code==="VALID_TICKET"||code==="ACCESS_GRANTED"?"success":code==="ALREADY_CHECKED_IN"?"warning":"error")}catch{}}
+  renderAdmin();
+}
+function resetScan(focus=false){selectedTicket=null;show("scanResult",false);show("checkInButton",false);notice("scanNotice","");$("lookupCode").value="";if(focus)$("lookupCode").focus()}
+async function lookup(raw){
+  if(!isOrganizer()||!capability("scan")||lookupBusy||mutation)return;
+  const value=String(raw??"").trim();if(!value){notice("scanNotice","Введи код билета.",true);return}
+  selectedTicket=null;show("scanResult",false);notice("scanNotice","Проверяем билет…");lookupBusy=true;$("lookupCode").value=value;renderAdmin();
+  try{
+    let result;
+    if(!isTelegram){const t=loadDemo();result=!t||normalCode(value)!==t.ticket_code?{code:"INVALID_TICKET",ticket:null}:{code:t.status==="checked_in"?"ALREADY_CHECKED_IN":t.status==="cancelled"?"TICKET_CANCELLED":"VALID_TICKET",ticket:t}}
+    else result=(await request("verify_ticket",{ticket_code:value})).result;
+    notice("scanNotice","");showScanResult(result);
+  }catch(e){notice("scanNotice",errorText(e),true)}
+  finally{lookupBusy=false;if(isOrganizer())renderAdmin()}
+}
+$("lookupForm").addEventListener("submit",e=>{e.preventDefault();void lookup($("lookupCode").value)});
+$("nextTicket").onclick=()=>resetScan(true);
+$("checkInButton").onclick=async()=>{
+  const t=selectedTicket;if(!t||!isOrganizer()||!capability("scan")||mutation)return;
+  if(!beginMutation())return;selectedTicket=null;show("checkInButton",false);renderAdmin();
+  try{
+    let result;
+    if(!isTelegram){
+      const current=loadDemo();
+      if(!current||current.ticket_code!==t.ticket_code)result={code:"INVALID_TICKET",ticket:null};
+      else if(current.status==="checked_in")result={code:"ALREADY_CHECKED_IN",ticket:current};
+      else if(current.status==="cancelled")result={code:"TICKET_CANCELLED",ticket:current};
+      else{const used={...current,status:"checked_in",checked_in_at:new Date().toISOString()};writeLocal(storeKey,used);demoUpdate();result={code:"ACCESS_GRANTED",ticket:used}}
+    }else{const d=await request("check_in",{ticket_code:t.ticket_code});result=d.result;applyData(d)}
+    notice("scanNotice","");showScanResult(result);
+  }catch(e){selectedTicket=t;show("checkInButton");notice("scanNotice",errorText(e),true)}
+  finally{endMutation()}
+};
+async function stopScanner(){
+  scanWanted=false;
+  if(nativeScanOpen){nativeScanOpen=false;try{tg.closeScanQrPopup()}catch{}}
+  if(scanner&&!cameraStarting){const old=scanner;scanner=null;try{if(old.isScanning)await old.stop()}catch{}try{old.clear()}catch{}}
+  show("stopCamera",false);show("scanReader",false);if(isOrganizer())renderAdmin();
+}
+async function startScanner(){
+  if(!isOrganizer()||!capability("scan")||mutation||lookupBusy||cameraStarting||scanWanted||nativeScanOpen)return;
+  resetScan();notice("scanNotice","");
+  if(isTelegram&&typeof tg?.showScanQrPopup==="function"&&(!tg.isVersionAtLeast||tg.isVersionAtLeast("6.4"))){
+    try{
+      nativeScanOpen=true;renderAdmin();
+      tg.showScanQrPopup({text:"Наведи камеру на QR-код билета"},value=>{
+        if(!nativeScanOpen)return true;
+        nativeScanOpen=false;void lookup(value);return true;
+      });
+      return;
+    }catch{nativeScanOpen=false}
+  }
+  if(typeof Html5Qrcode==="undefined"){notice("scanNotice","Камера недоступна. Введи код билета вручную.",true);renderAdmin();return}
+  scanWanted=true;cameraStarting=true;show("scanReader");show("stopCamera");renderAdmin();
+  try{
+    scanner=new Html5Qrcode("scanReader");
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},async value=>{
+      if(!scanWanted)return;scanWanted=false;
+      await stopScanner();void lookup(value);
+    },()=>{});
+    cameraStarting=false;
+    if(!scanWanted)await stopScanner();
+  }catch{cameraStarting=false;await stopScanner();notice("scanNotice","Не удалось включить камеру. Разреши доступ к камере или введи код вручную.",true)}
+  finally{if(isOrganizer())renderAdmin()}
+}
+$("scanCamera").onclick=()=>void startScanner();$("stopCamera").onclick=()=>void stopScanner();
+try{tg?.onEvent?.("scanQrPopupClosed",()=>{nativeScanOpen=false;if(isOrganizer())renderAdmin()})}catch{}
+
+function make(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=String(value);return node}
+function addBtn(parent,label,fn,css=""){const b=make("button",css,label);b.type="button";b.onclick=fn;parent.appendChild(b);return b}
+function renderGuests(){
+  const root=$("guestRows");root.replaceChildren();const q=$("guestSearch").value.trim().toLowerCase();
+  const rows=guests.filter(t=>(guestFilter==="all"||guestFilter===t.status)&&(!q||[t.full_name,t.contact,t.telegram_username,t.ticket_code,t.comment].some(x=>String(x||"").toLowerCase().includes(q))));
+  text("guestCount",rows.length+" из "+guests.length+" записей");
+  if(!rows.length){root.appendChild(make("p","fine","Гости не найдены."));return}
+  for(const t of rows){
+    const row=make("div","guest-row"),top=make("div","guest-line"),name=make("div","row-name",t.full_name),status=make("span","row-status "+t.status,t.status==="checked_in"?"В ЗАЛЕ":t.status==="cancelled"?"ОТМЕНЁН":"ОЖИДАЕТСЯ");
+    top.append(name,status);row.appendChild(top);
+    row.appendChild(make("div","row-meta",[t.contact,t.telegram_username?"@"+t.telegram_username:null,t.ticket_code].filter(Boolean).join(" · ")));
+    if(t.comment)row.appendChild(make("div","row-meta",t.comment));
+    if(t.checked_in_at)row.appendChild(make("div","row-meta","Вход: "+formatTimestamp(t.checked_in_at)));
+    if(t.status==="confirmed"){
+      const actions=make("div","row-controls");addBtn(actions,"Проверить / отметить вход",()=>{openAdminTab("scan");void lookup(t.ticket_code)});
+      if(isOwner()&&capability("cancel_registration"))addBtn(actions,"Отменить бронь",()=>void cancelGuest(t),"danger");
+      row.appendChild(actions);
+    }
+    root.appendChild(row);
+  }
+}
+async function loadGuests(silent=false){
+  if(!isOrganizer()||!capability("list_guests")||guestsLoading||mutation)return;
+  guestsLoading=true;const rev=revision;renderAdmin();if(!silent)notice("guestNotice","Загрузка…");
+  try{
+    if(!isTelegram){const t=loadDemo();guests=t?[t]:[]}
+    else{const d=await request("guest_list");if(rev!==revision||!isOrganizer())return;guests=d.guests||[];applyData(d)}
+    renderGuests();notice("guestNotice","");if(currentTab==="admin")renderAdmin();
+  }catch(e){if(e.status===403){guests=[];renderGuests();void refresh(false)}notice("guestNotice",errorText(e),true)}
+  finally{guestsLoading=false;if(isOrganizer())renderAdmin()}
+}
+$("refreshGuests").onclick=()=>loadGuests();
+$("guestSearch").oninput=renderGuests;
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{guestFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderGuests()});
+async function cancelGuest(t){
+  if(!isOwner()||!capability("cancel_registration")||mutation||t.status!=="confirmed")return;
+  if(!await confirmAction("Отменить бронь "+t.full_name+"? Билет перестанет действовать."))return;
+  if(!beginMutation())return;renderAdmin();
+  try{
+    if(!isTelegram){const current=loadDemo();if(current?.ticket_code===t.ticket_code&&current.status==="confirmed"){writeLocal(storeKey,{...current,status:"cancelled"});demoUpdate()}}
+    else applyData(await request("cancel_registration",{registration_id:t.id}));
+    notice("guestNotice","Бронь отменена.");
+  }catch(e){notice("guestNotice",errorText(e),true)}
+  finally{endMutation();loadGuests(true)}
+}
+
+function profileName(p){return [p.first_name,p.last_name].filter(Boolean).join(" ")||(p.username?"@"+p.username:"Telegram ID "+p.telegram_id)}
+function renderCandidates(list){
+  const root=$("sellerCandidates");root.replaceChildren();
+  if(!list.length){root.appendChild(make("p","fine","Аккаунт не найден. Попроси билетёра открыть приложение и повтори поиск."));return}
+  for(const p of list){
+    const row=make("div","seller-row"),line=make("div","seller-line"),info=make("div");
+    info.appendChild(make("div","row-name",profileName(p)));info.appendChild(make("div","row-meta",(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id));
+    if(p.last_seen_at)info.appendChild(make("div","row-meta","Последний вход: "+formatTimestamp(p.last_seen_at)));
+    line.appendChild(info);addBtn(line,"Добавить",()=>void manageSeller(p,true),"ghost");row.appendChild(line);root.appendChild(row);
+  }
+}
+function renderSellers(){
+  const root=$("sellerRows");root.replaceChildren();
+  if(!sellers.length){root.appendChild(make("p","fine","Активных билетёров пока нет."));return}
+  for(const p of sellers){
+    const row=make("div","seller-row"),line=make("div","seller-line"),info=make("div");
+    info.appendChild(make("div","row-name",profileName(p)));info.appendChild(make("div","row-meta",(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id));
+    line.appendChild(info);addBtn(line,"Удалить",()=>void manageSeller(p,false),"ghost");row.appendChild(line);root.appendChild(row);
+  }
+}
+async function loadSellers(){
+  if(!isOwner()||!capability("manage_sellers")||sellersLoading||mutation)return;
+  sellersLoading=true;renderAdmin();
+  try{if(!isTelegram)sellers=readLocal(sellersKey,[]);else sellers=(await request("list_sellers")).sellers||[];renderSellers()}
+  catch(e){notice("sellerNotice",errorText(e),true)}
+  finally{sellersLoading=false;renderAdmin()}
+}
+$("refreshSellers").onclick=()=>loadSellers();
+$("sellerForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!isOwner()||!capability("manage_sellers")||findBusy||mutation)return;
+  const q=$("sellerQuery").value.trim();if(!q)return;
+  findBusy=true;renderAdmin();notice("sellerNotice","");
+  try{
+    let profiles;
+    if(!isTelegram){const n=q.replace(/^@/,"");profiles=/^[a-z0-9_]{1,32}$/i.test(n)?[{telegram_id:"demo-"+n,username:n,first_name:"Демо-билетёр"}]:[]}
+    else profiles=(await request("find_seller",{query:q})).profiles||[];
+    renderCandidates(profiles);
+  }catch(e){notice("sellerNotice",errorText(e),true)}
+  finally{findBusy=false;renderAdmin()}
+});
+async function manageSeller(p,active){
+  if(!isOwner()||!capability("manage_sellers")||mutation)return;
+  if(!await confirmAction((active?"Добавить билетёра ":"Удалить билетёра ")+profileName(p)+" (ID: "+p.telegram_id+")?"))return;
+  if(!beginMutation())return;renderAdmin();
+  try{
+    if(!isTelegram){let list=readLocal(sellersKey,[]).filter(x=>String(x.telegram_id)!==String(p.telegram_id));if(active)list.push(p);writeLocal(sellersKey,list)}
+    else await request(active?"add_seller":"remove_seller",{telegram_id:Number(p.telegram_id)});
+    if(active){$("sellerCandidates").replaceChildren();$("sellerQuery").value=""}
+    notice("sellerNotice",active?"Билетёр добавлен. После обновления он увидит панель организатора.":"Доступ билетёра отозван.");
+  }catch(e){notice("sellerNotice",errorText(e),true)}
+  finally{endMutation();loadSellers()}
+}
 $("retry").onclick=()=>refresh(true);
 function demo(){
- show("demoBanner");const t=loadDemo(),registered=t?1:0,limit=Math.max(registered,loadDemoLimit());session={user:{role:previewAdmin?"owner":"guest"},event:null,availability:{...baseline,registration_limit:limit,registration_open:true,registered,available:limit-registered},ticket:t};render();show("previewControls");text("formNote","Демонстрация в браузере: данные и тестовый билет остаются только на этом устройстве. Реальная регистрация — через Telegram.");text("previewRole",previewAdmin?"Режим гостя":"Режим организатора");
+  show("demoBanner");session={user:{role:previewAdmin?"owner":"guest"},event:null,availability:demoAvailability(),ticket:null};demoUpdate();render();show("previewControls");text("formNote","Демонстрация в браузере: данные и тестовый билет остаются только на этом устройстве. Реальная регистрация — через Telegram.");text("previewRole",previewAdmin?"Режим гостя":"Режим организатора");
 }
 $("previewRole").onclick=()=>{previewAdmin=!previewAdmin;demo();tab(previewAdmin?"admin":"event")};
 if(isTelegram){
- try{tg.ready();tg.expand();tg.setHeaderColor("#0B0B0E");tg.setBackgroundColor("#0B0B0E")}catch{}
- refresh(true);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(false)});
- setInterval(()=>{if(!document.hidden)refresh(false)},30000);
+  try{tg.ready();tg.expand();tg.setHeaderColor("#0B0B0E");tg.setBackgroundColor("#0B0B0E")}catch{}
+  refresh(true);
+  let ticks=0;
+  setInterval(()=>{
+    if(document.hidden)return;
+    ticks++;
+    if(currentTab==="admin"&&isOrganizer()){
+      if(adminPart==="guests"){loadGuests(true);if(ticks%3===0)refresh(false)}else refresh(false);
+    }else if(ticks%3===0)refresh(false);
+  },10000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)void stopScanner();
+    else {refresh(false);if(currentTab==="admin"&&adminPart==="guests")loadGuests(true)}
+  });
 }else if(inTelegram){
- render();text("accountName","Telegram не передал данные");text("accountDetail","Закрой приложение и открой его заново через бота");statusMessage("Не удалось авторизоваться в Telegram. Открой Mini App через кнопку бота.",true);
-}else{
- demo();
-}
+  render();text("accountName","Telegram не передал данные");text("accountDetail","Закрой приложение и открой его заново через бота");notice("formError","Не удалось авторизоваться в Telegram. Открой Mini App через кнопку бота.",true);
+}else demo();
 window.addEventListener("load",()=>{if(currentTab==="ticket")renderTicket()});
+
 </script>
 </body>
 </html>
