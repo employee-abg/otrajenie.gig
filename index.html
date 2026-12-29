@@ -115,6 +115,8 @@
 <div id="ticketCode" class="ticket-id"></div><p class="ticket-status" id="ticketStatus"></p>
 <div class="ticket-data"><span>Гость</span><b id="ticketName"></b><span>Место</span><b>Лаундж-бар Istok</b><span>Начало концерта</span><b>18:30</b><span>Открытие дверей</span><span style="text-align:right">17:30</span></div>
 <div class="ticket-actions"><button class="primary" id="saveTicket">Сохранить PNG</button><button class="ghost" id="copyTicket">Код</button></div>
+<button type="button" id="sendTicketChat" class="text-button" style="margin-top:15px" hidden>Отправить PNG в чат с ботом</button>
+<div id="ticketDownloadNotice" class="alert" role="status" hidden></div>
 </div>
 </section>
 <section class="page" id="adminPage" hidden>
@@ -177,7 +179,7 @@ const storeKey = "semey-rock-gig-preview-v1";
 const limitKey=storeKey+"-limit",openKey=storeKey+"-open",sellersKey=storeKey+"-sellers";
 const baseline={capacity:100,registration_limit:100,available:100,registered:0,checked_in:0,registration_open:false};
 let session=null,currentTab="event",adminPart="scan",previewAdmin=false;
-let pending=false,mutation=false,limitPending=false,adminBusy=false,refreshing=false,revision=0,qrReady=false;
+let pending=false,mutation=false,limitPending=false,adminBusy=false,refreshing=false,revision=0,qrReady=false,pngBusy=false;
 let selectedTicket=null,guestFilter="all",guests=[],sellers=[],guestsLoading=false,sellersLoading=false,findBusy=false,lookupBusy=false;
 let scanner=null,scanWanted=false,nativeScanOpen=false,cameraStarting=false;
 
@@ -194,7 +196,7 @@ function hallCapacity(a=session?.availability,e=session?.event){return e?.capaci
 function isOwner(){return session?.user?.role==="owner"}
 function isOrganizer(){return isOwner()||session?.user?.role==="assistant"}
 function capability(name){return !isTelegram?(name==="register"||isOrganizer()&&(isOwner()||["scan","list_guests"].includes(name))):session?.capabilities?.[name]===true}
-function errorText(e){const map={INVALID_TELEGRAM_AUTH:"Telegram не подтвердил авторизацию. Закрой приложение и открой его заново.",ACCESS_DENIED:"У тебя нет доступа к этой операции.",REGISTRATION_CLOSED:"Регистрация закрыта.",SOLD_OUT:"Свободных мест больше нет.",LIMIT_BELOW_RESERVED:"Лимит ниже количества действующих броней.",INVALID_LIMIT:"Недопустимый лимит мест.",INVALID_INPUT:"Проверь введённые данные.",PROFILE_NOT_FOUND:"Аккаунт не найден. Попроси билетёра открыть Mini App.",CANNOT_CHANGE_OWNER:"Нельзя изменить права главного администратора.",CANNOT_CANCEL:"Билет уже использован или отменён.",UNKNOWN_ACTION:"Обновление серверного API ещё не установлено."};return map[e?.code]||"Не удалось выполнить операцию. Проверь интернет и попробуй ещё раз."}
+function errorText(e){const map={INVALID_TELEGRAM_AUTH:"Telegram не подтвердил авторизацию. Закрой приложение и открой его заново.",ACCESS_DENIED:"У тебя нет доступа к этой операции.",REGISTRATION_CLOSED:"Регистрация закрыта.",SOLD_OUT:"Свободных мест больше нет.",LIMIT_BELOW_RESERVED:"Лимит ниже количества действующих броней.",INVALID_LIMIT:"Недопустимый лимит мест.",INVALID_INPUT:"Проверь введённые данные.",PROFILE_NOT_FOUND:"Аккаунт не найден. Попроси билетёра открыть Mini App.",CANNOT_CHANGE_OWNER:"Нельзя изменить права главного администратора.",CANNOT_CANCEL:"Билет уже использован или отменён.",UNKNOWN_ACTION:"Обновление серверного API ещё не установлено.",BOT_CHAT_UNAVAILABLE:"Бот не смог отправить файл. Открой чат с ботом, нажми Start / Старт и повтори.",INVALID_PNG:"Не удалось подготовить PNG.",TICKET_NOT_FOUND:"Действующий билет не найден."};return map[e?.code]||"Не удалось выполнить операцию. Проверь интернет и попробуй ещё раз."}
 function notice(id,message,error=false){text(id,message);show(id,Boolean(message));$(id).classList.toggle("error",error)}
 function applyData(data){if(!session)return;if(data?.availability)session.availability=data.availability;if(data?.event)session.event=data.event}
 function beginMutation(){if(mutation)return false;mutation=true;revision++;return true}
@@ -295,7 +297,7 @@ function renderTicket(){
   $("ticketStatus").classList.toggle("used",t.status==="checked_in");
   qrReady=false;
   try{if(typeof QRious==="undefined")throw new Error("QR unavailable");new QRious({element:$("qr"),size:200,value:t.ticket_code,level:"M",background:"white",foreground:"black"});qrReady=true}catch{}
-  $("qr").hidden=!qrReady;show("qrFallback",!qrReady);$("saveTicket").disabled=!qrReady;
+  $("qr").hidden=!qrReady;show("qrFallback",!qrReady);show("sendTicketChat",isTelegram);updatePngButtons();
 }
 async function copy(str){try{await navigator.clipboard.writeText(str);tg?.HapticFeedback?.notificationOccurred("success");return true}catch{try{window.prompt("Скопируй текст:",str)}catch{}return false}}
 function confirmAction(message){return new Promise(resolve=>{
@@ -304,15 +306,55 @@ function confirmAction(message){return new Promise(resolve=>{
 })}
 $("copyId").onclick=()=>{if(session?.user?.id)copy(String(session.user.id))};
 $("copyTicket").onclick=()=>{if(session?.ticket)copy(session.ticket.ticket_code)};
-$("saveTicket").onclick=()=>{
-  const t=session?.ticket;if(!t||!qrReady)return;
+function updatePngButtons(){
+  const usable=qrReady&&!pngBusy;
+  $("saveTicket").disabled=!usable;$("sendTicketChat").disabled=!usable;
+  text("saveTicket",pngBusy?"Готовим PNG…":"Сохранить PNG");
+}
+function makeTicketCanvas(t){
   const c=document.createElement("canvas");c.width=900;c.height=1100;const ctx=c.getContext("2d");
   ctx.fillStyle="#0B0B0E";ctx.fillRect(0,0,900,1100);const g=ctx.createLinearGradient(0,0,900,0);g.addColorStop(0,"#590D22");g.addColorStop(1,"#240046");ctx.fillStyle=g;ctx.fillRect(0,0,900,12);
   ctx.font="36px sans-serif";ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(isTelegram?"SEMEY ROCK":"ДЕМО — НЕ ДЕЙСТВИТЕЛЕН",450,95);ctx.font="bold 52px sans-serif";ctx.fillText("otrajenie",450,180);ctx.font="29px sans-serif";ctx.fillText("08.01.2027 / начало 18:30",450,235);ctx.fillStyle="#b9b1c3";ctx.font="23px sans-serif";ctx.fillText("Открытие дверей 17:30",450,271);
   ctx.fillStyle="white";ctx.fillRect(230,300,440,440);ctx.imageSmoothingEnabled=false;ctx.drawImage($("qr"),250,320,400,400);
   ctx.fillStyle="#fff";ctx.font="26px monospace";ctx.fillText(t.ticket_code,450,795,840);ctx.font="36px sans-serif";ctx.fillText(t.full_name,450,875,820);ctx.font="25px sans-serif";ctx.fillText("Лаундж-бар Istok · 1 место",450,940,820);ctx.fillStyle="#b9b1c3";ctx.fillText("Бесплатный вход по регистрации",450,1010,820);
-  c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="otrajenie-ticket.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},"image/png");
-};
+  return c;
+}
+async function deliverTicketPng(chatOnly=false){
+  const t=session?.ticket;if(!t||!qrReady||pngBusy)return;
+  pngBusy=true;updatePngButtons();notice("ticketDownloadNotice","");
+  try{
+    const canvas=makeTicketCanvas(t);
+    if(!isTelegram){
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!blob)throw Error("PNG unavailable");
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="otrajenie-ticket.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      notice("ticketDownloadNotice","Запрос на скачивание отправлен.");return;
+    }
+    if(!session?.capabilities?.ticket_png){notice("ticketDownloadNotice","Для сохранения PNG необходимо обновить серверный API.",true);return}
+    const png=canvas.toDataURL("image/png").split(",")[1];
+    const payload={ticket_code:t.ticket_code,png};
+    const native=typeof tg?.downloadFile==="function"&&(!tg.isVersionAtLeast||tg.isVersionAtLeast("8.0"));
+    if(!chatOnly&&native){
+      try{
+        const d=await request("prepare_ticket_png",payload);
+        notice("ticketDownloadNotice","Подтверди загрузку файла в Telegram.");
+        tg.downloadFile({url:d.download_url,file_name:d.file_name},accepted=>{
+          notice("ticketDownloadNotice",accepted?"Telegram принял запрос на скачивание.":"Скачивание отменено. Можно отправить билет в чат с ботом.");
+        });
+        return;
+      }catch(e){
+        if(e.status===401||e.code==="TICKET_NOT_FOUND")throw e;
+        // Native download was unavailable. Deliver the exact PNG as a document.
+        notice("ticketDownloadNotice","Нативная загрузка недоступна. Отправляем PNG в чат…");
+      }
+    }
+    await request("send_ticket_png",payload);
+    notice("ticketDownloadNotice","PNG отправлен в чат с ботом. Закрой Mini App, чтобы сохранить файл.");
+  }catch(e){notice("ticketDownloadNotice",errorText(e),true)}
+  finally{pngBusy=false;updatePngButtons()}
+}
+$("saveTicket").onclick=()=>void deliverTicketPng(false);
+$("sendTicketChat").onclick=()=>void deliverTicketPng(true);
 
 $("bookingForm").addEventListener("submit",async e=>{
   e.preventDefault();if(pending||!session||!session.availability?.registration_open||session.ticket||!capability("register")||session.availability.available<=0)return;
